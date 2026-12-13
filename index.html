@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สูจิบัตรและบันทึกผลการแข่งขันกีฬาบ้านบอนสามัคคี ประจำปี พ.ศ. 2570</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun for clean, readable Thai typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- SheetJS (XLSX) for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        /* Custom scrollbar for smooth horizontal table scrolling on mobile */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-active {
+            background-color: #0284c7;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.25);
+        }
+        .tab-inactive {
+            background-color: white;
+            color: #475569;
+        }
+        .tab-inactive:hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-200 selection:text-sky-900">
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-slate-800" id="modal-title">ยืนยันการทำรายการ</h3>
+            </div>
+            <p class="text-slate-600 text-sm mb-6 font-body leading-relaxed" id="modal-message">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">ยกเลิก</button>
+                <button id="modal-confirm-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Hero Banner -->
+    <header class="bg-gradient-to-br from-sky-800 via-blue-900 to-indigo-950 text-white shadow-lg relative overflow-hidden">
+        <!-- Decorative Elements -->
+        <div class="absolute top-0 right-0 -mt-16 -mr-16 w-64 h-64 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 -mb-16 -ml-16 w-72 h-72 bg-sky-400/10 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="space-y-2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-sky-100 text-xs sm:text-sm font-medium border border-white/20">
+                        <i class="fa-solid fa-trophy text-amber-300"></i>
+                        <span>สูจิบัตร & ระบบบันทึกผลการแข่งขันอย่างเป็นทางการ</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+                        การแข่งขันกีฬาบ้านบอนสามัคคี ประจำปี พ.ศ. 2570
+                    </h1>
+                    <div class="flex flex-wrap items-center gap-y-2 gap-x-5 text-sky-100 text-sm sm:text-base pt-1">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-regular fa-calendar-days text-amber-300"></i>
+                            ระหว่างวันที่ 31 ธันวาคม 2569 – 1 มกราคม 2570
+                        </span>
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot text-rose-400"></i>
+                            ณ สนามโรงเรียนบ้านบอน ต.กระโพ อ.ท่าตูม จ.สุรินทร์
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="exportToExcel()" class="flex items-center gap-2.5 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-white font-semibold px-5 py-3 rounded-xl shadow-lg shadow-emerald-950/30 transition cursor-pointer">
+                        <i class="fa-solid fa-file-excel text-lg"></i>
+                        <span>ดาวน์โหลด Excel (.xlsx)</span>
+                    </button>
+                    <button onclick="confirmResetData()" class="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-medium px-4 py-3 rounded-xl border border-white/20 transition text-sm cursor-pointer" title="ล้างข้อมูลผลการแข่งขันทั้งหมด">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span class="hidden sm:inline">รีเซ็ตผล</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Team Standings / Scoreboard Summary -->
+            <div class="mt-8 pt-6 border-t border-white/15">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-sky-200 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        สรุปตารางคะแนนและเหรียญรางวัลรวม (อัปเดตเรียลไทม์)
+                    </h2>
+                    <span class="text-xs text-sky-200/80 hidden sm:inline">* คะแนนรวมคำนวณจากแชมป์กีฬาประเภททีม + เหรียญกรีฑา (ทอง 5, เงิน 3, ทองแดง 1)</span>
+                </div>
+                <div id="scoreboard-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="sticky top-0 z-30 bg-slate-100/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <nav class="flex overflow-x-auto gap-2 pb-1 no-scrollbar" aria-label="Tabs">
+                <button onclick="switchTab('schedule')" id="tab-schedule" class="tab-btn tab-active flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition cursor-pointer">
+                    <i class="fa-solid fa-clock"></i>
+                    <span>กำหนดการพิธีเปิด-ปิด</span>
+                </button>
+                <button onclick="switchTab('day1')" id="tab-day1" class="tab-btn tab-inactive flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition cursor-pointer">
+                    <i class="fa-solid fa-futbol"></i>
+                    <span>กีฬาทีม รอบแรก (31 ธ.ค. 69)</span>
+                </button>
+                <button onclick="switchTab('athletics')" id="tab-athletics" class="tab-btn tab-inactive flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition cursor-pointer">
+                    <i class="fa-solid fa-person-running"></i>
+                    <span>กรีฑา 21 รายการ</span>
+                </button>
+                <button onclick="switchTab('day2')" id="tab-day2" class="tab-btn tab-inactive flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition cursor-pointer">
+                    <i class="fa-solid fa-medal"></i>
+                    <span>รอบชิงชนะเลิศ (1 ม.ค. 70)</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- TAB 1: กำหนดการพิธีเปิด-ปิด (Ceremony Schedule) -->
+        <section id="view-schedule" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Day 1 Opening Ceremony -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div class="bg-gradient-to-r from-sky-600 to-blue-700 px-6 py-4 text-white flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-medium text-sky-100 uppercase tracking-wider">วันที่ 1 ของการแข่งขัน</span>
+                            <h3 class="text-lg font-bold">กำหนดการพิธีเปิดการแข่งขัน</h3>
+                        </div>
+                        <span class="bg-white/20 px-3 py-1 rounded-lg text-sm font-medium">พฤหัสบดี 31 ธ.ค. 69</span>
+                    </div>
+                    <div class="p-6">
+                        <ol class="relative border-l-2 border-sky-200 ml-3 space-y-6">
+                            <li class="ml-6">
+                                <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-sky-100 rounded-full ring-4 ring-white">
+                                    <span class="w-2 h-2 bg-sky-600 rounded-full"></span>
+                                </span>
+                                <span class="inline-block px-2.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-xs font-semibold mb-1">เวลา 07.30 น.</span>
+                                <p class="text-slate-800 font-medium">นักกีฬาทุกคุ้มสีรวมกันที่หน้าวัดโพธิ์ศรี</p>
+                            </li>
+                            <li class="ml-6">
+                                <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-sky-100 rounded-full ring-4 ring-white">
+                                    <span class="w-2 h-2 bg-sky-600 rounded-full"></span>
+                                </span>
+                                <span class="inline-block px-2.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-xs font-semibold mb-1">เวลา 08.00 น.</span>
+                                <p class="text-slate-800 font-medium">ขบวนนักกีฬาเริ่มออกเดินทางเข้าสู่สนามกีฬาโรงเรียนบ้านบอน</p>
+                            </li>
+                            <li class="ml-6">
+                                <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-sky-100 rounded-full ring-4 ring-white">
+                                    <span class="w-2 h-2 bg-sky-600 rounded-full"></span>
+                                </span>
+                                <span class="inline-block px-2.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-xs font-semibold mb-1">เวลา 08.30 น.</span>
+                                <p class="text-slate-800 font-medium">ขบวนนักกีฬาตั้งแถวกลางสนามโรงเรียนบ้านบอน</p>
+                            </li>
+                            <li class="ml-6">
+                                <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-amber-100 rounded-full ring-4 ring-white">
+                                    <span class="w-2 h-2 bg-amber-500 rounded-full"></span>
+                                </span>
+                                <span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 text-xs font-semibold mb-1">เวลา 09.00 น. — พิธีการสำคัญ</span>
+                                <ul class="text-slate-700 text-sm space-y-1.5 mt-1 list-disc list-inside font-body">
+                                    <li>เคารพธงชาติ</li>
+                                    <li>ประธานจัดการแข่งขันกล่าวรายงาน</li>
+                                    <li>ประธานให้โอวาทและกล่าวเปิดการแข่งขัน</li>
+                                    <li>ชักธงโรงเรียน ธงสีขึ้นสู่ยอดเสา (เพลงมหาฤกษ์)</li>
+                                    <li>นักกีฬาวิ่งคบเพลิง และนักกีฬาอาวุโสนำกล่าวคำปฏิญาณตน</li>
+                                </ul>
+                                <div class="mt-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-amber-950 text-sm italic font-body">
+                                    “ข้าพเจ้า / ขอประกาศตน ณ ที่นี้ว่า / ข้าพเจ้า คือนักกีฬาสมัครเล่น / จะเข้าร่วมการแข่งขันกีฬา / ด้วยจิตใจของนักกีฬาอันแท้จริง”
+                                </div>
+                                <ul class="text-slate-700 text-sm space-y-1.5 mt-3 list-disc list-inside font-body">
+                                    <li>ขบวนพาเหรดนำนักกีฬาเดินเคารพประธาน แขกผู้มีเกียรติ และออกจากสนามเข้าประจำที่ของแต่ละคุ้มสี</li>
+                                    <li class="font-semibold text-rose-600">การแสดงเปิดสนามของคุ้มสีแดง</li>
+                                </ul>
+                            </li>
+                            <li class="ml-6">
+                                <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-emerald-100 rounded-full ring-4 ring-white">
+                                    <span class="w-2 h-2 bg-emerald-600 rounded-full"></span>
+                                </span>
+                                <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-semibold mb-1">เวลา 10.00 น.</span>
+                                <p class="text-slate-800 font-medium mb-1">เริ่มการแข่งขันกีฬาพื้นบ้านและกรีฑา</p>
+                                <ul class="text-slate-600 text-sm space-y-1 list-disc list-inside font-body">
+                                    <li>วิ่งผลัดกระสอบ 4 × 50 เมตร (ชาย - หญิง)</li>
+                                    <li>วิ่งกางเกงในผลัด 4 × 100 เมตร (ชาย - หญิง)</li>
+                                    <li>กรีฑา 21 รายการ</li>
+                                </ul>
+                            </li>
+                            <li class="ml-6">
+                                <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-slate-200 rounded-full ring-4 ring-white">
+                                    <span class="w-2 h-2 bg-slate-500 rounded-full"></span>
+                                </span>
+                                <span class="inline-block px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold mb-1">เวลา 12.00 น.</span>
+                                <p class="text-slate-700 font-medium">พักรับประทานอาหารเที่ยง</p>
+                            </li>
+                            <li class="ml-6">
+                                <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-indigo-100 rounded-full ring-4 ring-white">
+                                    <span class="w-2 h-2 bg-indigo-600 rounded-full"></span>
+                                </span>
+                                <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-semibold mb-1">เวลา 13.00 น.</span>
+                                <p class="text-slate-800 font-medium mb-1">เริ่มแข่งขันประเภทกีฬาสากล รอบแรก</p>
+                                <ul class="text-slate-600 text-sm space-y-1 list-disc list-inside font-body">
+                                    <li>ฟุตบอล 7 คน (ยุวชน อายุ 7-15 ปี) และ ฟุตบอล (เยาวชน+อาวุโส อายุ 16 ปีขึ้นไป)</li>
+                                    <li>วอลเลย์บอล ชาย - หญิง</li>
+                                    <li>เซปัคตะกร้อ ชาย</li>
+                                    <li class="text-indigo-700 font-medium">ฟุตบอลคู่พิเศษ: เยาวชนกระโพคัพ พบ เยาวชนรุ่นอายุ 30 ปีขึ้นไป</li>
+                                </ul>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Day 2 Closing Ceremony & Folk Sports Quick Note -->
+                <div class="space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                        <div class="bg-gradient-to-r from-indigo-600 to-purple-700 px-6 py-4 text-white flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-medium text-indigo-100 uppercase tracking-wider">วันที่ 2 ของการแข่งขัน</span>
+                                <h3 class="text-lg font-bold">กำหนดการรอบชิงชนะเลิศ & พิธีปิด</h3>
+                            </div>
+                            <span class="bg-white/20 px-3 py-1 rounded-lg text-sm font-medium">ศุกร์ 1 ม.ค. 70</span>
+                        </div>
+                        <div class="p-6">
+                            <ol class="relative border-l-2 border-indigo-200 ml-3 space-y-6">
+                                <li class="ml-6">
+                                    <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-indigo-100 rounded-full ring-4 ring-white">
+                                        <span class="w-2 h-2 bg-indigo-600 rounded-full"></span>
+                                    </span>
+                                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-semibold mb-1">เวลา 09.00 – 11.00 น.</span>
+                                    <p class="text-slate-800 font-medium">การแข่งขันรอบชิงชนะเลิศอันดับ 3</p>
+                                    <p class="text-slate-600 text-sm font-body mt-0.5">ฟุตบอล 7 คน, ฟุตบอล 11 คน, เซปัคตะกร้อ และวอลเลย์บอล ชาย-หญิง</p>
+                                </li>
+                                <li class="ml-6">
+                                    <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-amber-100 rounded-full ring-4 ring-white">
+                                        <span class="w-2 h-2 bg-amber-500 rounded-full"></span>
+                                    </span>
+                                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 text-xs font-semibold mb-1">เวลา 13.00 – 17.00 น.</span>
+                                    <p class="text-slate-800 font-medium">การแข่งขันรอบชิงชนะเลิศอันดับ 1 (ชิงแชมป์)</p>
+                                    <p class="text-slate-600 text-sm font-body mt-0.5">ฟุตบอล, เซปัคตะกร้อ และวอลเลย์บอล ชาย-หญิง</p>
+                                </li>
+                                <li class="ml-6">
+                                    <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-rose-100 rounded-full ring-4 ring-white">
+                                        <span class="w-2 h-2 bg-rose-600 rounded-full"></span>
+                                    </span>
+                                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 text-xs font-semibold mb-1">เวลา 16.30 น. — พิธีปิดการแข่งขัน</span>
+                                    <ul class="text-slate-700 text-sm space-y-1.5 mt-1 list-disc list-inside font-body">
+                                        <li>ขบวนนักกีฬาตั้งแถวกลางสนาม</li>
+                                        <li>ประธานจัดการแข่งขันสรุปผลการแข่งขันและมอบรางวัล</li>
+                                        <li>ประธานให้โอวาทและกล่าวปิดการแข่งขัน</li>
+                                        <li>ชักธงโรงเรียน ธงสีลงจากยอดเสา</li>
+                                        <li>ร่วมร้องเพลงสรรเสริญพระบารมี</li>
+                                    </ul>
+                                </li>
+                            </ol>
+                            <div class="mt-6 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-xs flex items-center gap-2.5">
+                                <i class="fa-solid fa-circle-info text-sky-600 text-base"></i>
+                                <span><strong>หมายเหตุ:</strong> กำหนดการแข่งขันอาจจะมีการเปลี่ยนแปลงตามความเหมาะสมของคณะกรรมการจัดการแข่งขัน</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Folk Sports Fun Match Recorder -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-face-laugh-beam text-amber-500"></i>
+                                    บันทึกผลกีฬาพื้นบ้าน & คู่พิเศษ (เพิ่มเติม)
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-0.5">บันทึกผู้ชนะเพื่อแสดงในไฟล์ Excel สรุปผล</p>
+                            </div>
+                        </div>
+                        <div id="special-matches-container" class="space-y-3">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: กีฬาทีม รอบแรก 31 ธ.ค. 69 -->
+        <section id="view-day1" class="tab-content hidden space-y-8">
+            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-sky-950 text-sm sm:text-base">ระบบจัดสายรอบชิงชนะเลิศอัตโนมัติ</h3>
+                        <p class="text-xs sm:text-sm text-sky-800 font-body">เมื่อเลือก <strong>"ผู้ชนะ"</strong> ในรอบแรก ระบบจะส่งชื่อทีมผู้ชนะไปรอใน <strong>รอบชิงอันดับ 1</strong> และส่งทีมผู้แพ้ไปรอใน <strong>รอบชิงอันดับ 3</strong> ของวันที่ 1 ม.ค. 70 ให้อัตโนมัติ!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="day1-tables-container" class="space-y-8">
+                <!-- Rendered dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- TAB 3: กรีฑา 21 รายการ -->
+        <section id="view-athletics" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-person-running text-sky-600"></i>
+                            โปรแกรมและบันทึกผลการแข่งขันกรีฑา (21 รายการ)
+                        </h2>
+                        <p class="text-sm text-slate-500 font-body mt-0.5">เลือกคุ้มสีที่ได้รับรางวัลอันดับ 1 (ทอง), อันดับ 2 (เงิน) และอันดับ 3 (ทองแดง) ในแต่ละรายการ</p>
+                    </div>
+                    <!-- Search / Filter -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative flex-grow sm:flex-grow-0">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="athletics-search" oninput="renderAthletics()" placeholder="ค้นหารายการ หรือ รุ่นอายุ..." class="pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 w-full sm:w-64">
+                        </div>
+                        <select id="athletics-filter" onchange="renderAthletics()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <option value="all">แสดงทุกรายการ (21)</option>
+                            <option value="completed">บันทึกผลแล้ว</option>
+                            <option value="pending">ยังไม่บันทึกผล</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto mt-4">
+                    <table class="w-full text-left border-collapse min-w-[780px]">
+                        <thead>
+                            <tr class="bg-slate-50 border-y border-slate-200 text-slate-600 text-xs uppercase tracking-wider">
+                                <th class="py-3.5 px-4 font-semibold w-20 text-center">รายการที่</th>
+                                <th class="py-3.5 px-4 font-semibold">ประเภทการแข่งขัน</th>
+                                <th class="py-3.5 px-4 font-semibold w-36">รุ่นอายุ</th>
+                                <th class="py-3.5 px-3 font-semibold w-40">
+                                    <span class="inline-flex items-center gap-1.5 text-amber-600">
+                                        <i class="fa-solid fa-medal"></i> อันดับ 1 (ทอง)
+                                    </span>
+                                </th>
+                                <th class="py-3.5 px-3 font-semibold w-40">
+                                    <span class="inline-flex items-center gap-1.5 text-slate-500">
+                                        <i class="fa-solid fa-medal"></i> อันดับ 2 (เงิน)
+                                    </span>
+                                </th>
+                                <th class="py-3.5 px-3 font-semibold w-40">
+                                    <span class="inline-flex items-center gap-1.5 text-amber-800">
+                                        <i class="fa-solid fa-medal"></i> อันดับ 3 (ทองแดง)
+                                    </span>
+                                </th>
+                                <th class="py-3.5 px-4 font-semibold w-44">หมายเหตุ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="athletics-tbody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rendered dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: รอบชิงชนะเลิศ 1 ม.ค. 70 -->
+        <section id="view-day2" class="tab-content hidden space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 rounded-2xl p-4 sm:p-5">
+                <div class="flex items-start sm:items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-amber-950 text-base">วันศุกร์ที่ 1 มกราคม พ.ศ. 2570 — รอบชิงอันดับ 3 และ รอบชิงชนะเลิศ</h3>
+                        <p class="text-xs sm:text-sm text-amber-800 font-body">รายชื่อคู่แข่งขันจะอัปเดตอัตโนมัติจากผลการแข่งขันรอบแรก หรือสามารถเลือกทีมที่ชนะได้ทันที</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="day2-tables-container" class="space-y-8">
+                <!-- Rendered dynamically via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+                    <span>ณ สนามโรงเรียนบ้านบอน ตำบลกระโพ อำเภอท่าตูม จังหวัดสุรินทร์</span>
+                </div>
+                <p class="font-medium text-slate-700">
+                    Copyright © 2569 by กีฬาสีบ้านบอนสามัคคี 2570
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // --- 1. DATA DEFINITIONS (Extracted accurately from PDF) ---
+        const TEAMS = [
+            { id: 'สีแดง', name: 'คุ้มสีแดง', short: 'สีแดง', colorHex: '#ef4444', bgClass: 'bg-red-50', textClass: 'text-red-700', borderClass: 'border-red-200', badgeClass: 'bg-red-600 text-white' },
+            { id: 'สีชมพู', name: 'คุ้มสีชมพู', short: 'สีชมพู', colorHex: '#ec4899', bgClass: 'bg-pink-50', textClass: 'text-pink-700', borderClass: 'border-pink-200', badgeClass: 'bg-pink-500 text-white' },
+            { id: 'สีเขียว', name: 'คุ้มสีเขียว', short: 'สีเขียว', colorHex: '#10b981', bgClass: 'bg-emerald-50', textClass: 'text-emerald-700', borderClass: 'border-emerald-200', badgeClass: 'bg-emerald-600 text-white' },
+            { id: 'สีเหลือง', name: 'คุ้มสีเหลือง', short: 'สีเหลือง', colorHex: '#eab308', bgClass: 'bg-amber-50', textClass: 'text-amber-800', borderClass: 'border-amber-200', badgeClass: 'bg-amber-400 text-amber-950' }
+        ];
+
+        // Initial Match Data (Day 1: Round 1 - 31 ธันวาคม 2569)
+        const INITIAL_DAY1_MATCHES = [
+            // ฟุตบอล รอบแรก
+            { id: 'fb_r1_1', sportGroup: 'ฟุตบอล', date: '31 ธันวาคม 2569', matchNo: 'คู่ที่ 1', time: '13.00-13.50 น.', category: 'ยุวชนชาย ประถม', sportType: 'ฟุตบอล 7 คน', teamA: 'สีแดง', teamB: 'สีชมพู', scoreA: '', scoreB: '', winner: '' },
+            { id: 'fb_r1_2', sportGroup: 'ฟุตบอล', date: '31 ธันวาคม 2569', matchNo: 'คู่ที่ 2', time: '14.00-14.50 น.', category: 'ยุวชนชาย ประถม', sportType: 'ฟุตบอล 7 คน', teamA: 'สีเขียว', teamB: 'สีเหลือง', scoreA: '', scoreB: '', winner: '' },
+            { id: 'fb_r1_3', sportGroup: 'ฟุตบอล', date: '31 ธันวาคม 2569', matchNo: 'คู่ที่ 3', time: '15.00-16.00 น.', category: 'เยาวชน+อาวุโส', sportType: 'ฟุตบอล 11 คน', teamA: 'สีเขียว', teamB: 'สีชมพู', scoreA: '', scoreB: '', winner: '' },
+            { id: 'fb_r1_4', sportGroup: 'ฟุตบอล', date: '31 ธันวาคม 2569', matchNo: 'คู่ที่ 4', time: '16.00-17.00 น.', category: 'เยาวชน+อาวุโส', sportType: 'ฟุตบอล 11 คน', teamA: 'สีแดง', teamB: 'สีเหลือง', scoreA: '', scoreB: '', winner: '' },
+
+            // เซปัคตะกร้อ รอบแรก
+            { id: 'tk_r1_1', sportGroup: 'เซปัคตะกร้อ', date: '31 ธันวาคม 2569', matchNo: 'คู่ที่ 1', time: '13.00-14.00 น.', category: 'ยุวชนชาย', sportType: 'เซปัคตะกร้อ', teamA: 'สีชมพู', teamB: 'สีเหลือง', scoreA: '', scoreB: '', winner: '' },
+            { id: 'tk_r1_2', sportGroup: 'เซปัคตะกร้อ', date: '31 ธันวาคม 2569', matchNo: 'คู่ที่ 2', time: '14.00-15.00 น.', category: 'ยุวชนชาย', sportType: 'เซปัคตะกร้อ', teamA: 'สีแดง', teamB: 'สีเขียว', scoreA: '', scoreB: '', winner: '' },
+
+            // วอลเลย์บอลชาย-หญิง รอบแรก
+            { id: 'vb_r1_1', sportGroup: 'วอลเลย์บอลชาย-หญิง', date: '31 ธันวาคม 2569', matchNo: 'คู่ที่ 1', time: '13.00-14.00 น.', category: 'เยาวชนชาย', sportType: 'วอลเลย์บอลชาย', teamA: 'สีแดง', teamB: 'สีเหลือง', scoreA: '', scoreB: '', winner: '' },
+            { id: 'vb_r1_2', sportGroup: 'วอลเลย์บอลชาย-หญิง', date: '31 ธันวาคม 2569', matchNo: 'คู่ที่ 2', time: '14.00-15.00 น.', category: 'เยาวชนชาย', sportType: 'วอลเลย์บอลชาย', teamA: 'สีเขียว', teamB: 'สีชมพู', scoreA: '', scoreB: '', winner: '' },
+            { id: 'vb_r1_3', sportGroup: 'วอลเลย์บอลชาย-หญิง', date: '31 ธันวาคม 2569', matchNo: 'คู่ที่ 3', time: '15.00-16.00 น.', category: 'เยาวชนหญิง', sportType: 'วอลเลย์บอลหญิง', teamA: 'สีเหลือง', teamB: 'สีเขียว', scoreA: '', scoreB: '', winner: '' },
+            { id: 'vb_r1_4', sportGroup: 'วอลเลย์บอลชาย-หญิง', date: '31 ธันวาคม 2569', matchNo: 'คู่ที่ 4', time: '16.00-17.00 น.', category: 'เยาวชนหญิง', sportType: 'วอลเลย์บอลหญิง', teamA: 'สีแดง', teamB: 'สีชมพู', scoreA: '', scoreB: '', winner: '' }
+        ];
+
+        // Initial Match Data (Day 2: Finals - 1 มกราคม 2570)
+        // Linked automatically to Day 1 matches via sourceA / sourceB
+        const INITIAL_DAY2_MATCHES = [
+            // รอบชิงชนะเลิศอันดับ 3
+            { id: 'fb_3rd_1', roundGroup: 'รอบชิงชนะเลิศอันดับ 3', sportGroup: 'ฟุตบอล', date: '1 มกราคม 2570', matchNo: 'คู่ที่ 1', time: '09.00-09.40 น.', category: 'ยุวชนชายประถม', sportType: 'ฟุตบอล 7 คน', labelA: 'ผู้แพ้คู่ที่ 1 (ฟุตบอล 7 คน)', labelB: 'ผู้แพ้คู่ที่ 2 (ฟุตบอล 7 คน)', sourceA: { id: 'fb_r1_1', type: 'loser' }, sourceB: { id: 'fb_r1_2', type: 'loser' }, scoreA: '', scoreB: '', winner: '' },
+            { id: 'fb_3rd_2', roundGroup: 'รอบชิงชนะเลิศอันดับ 3', sportGroup: 'ฟุตบอล', date: '1 มกราคม 2570', matchNo: 'คู่ที่ 2', time: '10.00-11.00 น.', category: 'เยาวชน+อาวุโส', sportType: 'ฟุตบอล 11 คน', labelA: 'ผู้แพ้คู่ที่ 3 (ฟุตบอล 11 คน)', labelB: 'ผู้แพ้คู่ที่ 4 (ฟุตบอล 11 คน)', sourceA: { id: 'fb_r1_3', type: 'loser' }, sourceB: { id: 'fb_r1_4', type: 'loser' }, scoreA: '', scoreB: '', winner: '' },
+            { id: 'tk_3rd_1', roundGroup: 'รอบชิงชนะเลิศอันดับ 3', sportGroup: 'เซปัคตะกร้อ', date: '1 มกราคม 2570', matchNo: 'คู่ที่ 1', time: '09.00-10.00 น.', category: 'เยาวชนชาย', sportType: 'เซปัคตะกร้อ', labelA: 'ผู้แพ้คู่ที่ 1 (ตะกร้อ)', labelB: 'ผู้แพ้คู่ที่ 2 (ตะกร้อ)', sourceA: { id: 'tk_r1_1', type: 'loser' }, sourceB: { id: 'tk_r1_2', type: 'loser' }, scoreA: '', scoreB: '', winner: '' },
+            { id: 'vb_3rd_1', roundGroup: 'รอบชิงชนะเลิศอันดับ 3', sportGroup: 'วอลเลย์บอลชาย-หญิง', date: '1 มกราคม 2570', matchNo: 'คู่ที่ 1', time: '09.00-10.00 น.', category: 'เยาวชนหญิง', sportType: 'วอลเลย์บอลหญิง', labelA: 'ผู้แพ้คู่ที่ 3 (วอลเลย์บอลหญิง)', labelB: 'ผู้แพ้คู่ที่ 4 (วอลเลย์บอลหญิง)', sourceA: { id: 'vb_r1_3', type: 'loser' }, sourceB: { id: 'vb_r1_4', type: 'loser' }, scoreA: '', scoreB: '', winner: '' },
+            { id: 'vb_3rd_2', roundGroup: 'รอบชิงชนะเลิศอันดับ 3', sportGroup: 'วอลเลย์บอลชาย-หญิง', date: '1 มกราคม 2570', matchNo: 'คู่ที่ 2', time: '10.00-11.00 น.', category: 'เยาวชนชาย', sportType: 'วอลเลย์บอลชาย', labelA: 'ผู้แพ้คู่ที่ 1 (วอลเลย์บอลชาย)', labelB: 'ผู้แพ้คู่ที่ 2 (วอลเลย์บอลชาย)', sourceA: { id: 'vb_r1_1', type: 'loser' }, sourceB: { id: 'vb_r1_2', type: 'loser' }, scoreA: '', scoreB: '', winner: '' },
+
+            // รอบชิงชนะเลิศอันดับ 1
+            { id: 'fb_1st_1', roundGroup: 'รอบชิงชนะเลิศอันดับ 1', sportGroup: 'ฟุตบอล', date: '1 มกราคม 2570', matchNo: 'คู่ที่ 1', time: '13.00-14.00 น.', category: 'ยุวชนชายประถม', sportType: 'ฟุตบอล 7 คน', labelA: 'ผู้ชนะคู่ที่ 1 (ฟุตบอล 7 คน)', labelB: 'ผู้ชนะคู่ที่ 2 (ฟุตบอล 7 คน)', sourceA: { id: 'fb_r1_1', type: 'winner' }, sourceB: { id: 'fb_r1_2', type: 'winner' }, scoreA: '', scoreB: '', winner: '' },
+            { id: 'fb_1st_2', roundGroup: 'รอบชิงชนะเลิศอันดับ 1', sportGroup: 'ฟุตบอล', date: '1 มกราคม 2570', matchNo: 'คู่ที่ 2', time: '14.00-15.00 น.', category: 'เยาวชน+อาวุโส', sportType: 'ฟุตบอล 11 คน', labelA: 'ผู้ชนะคู่ที่ 3 (ฟุตบอล 11 คน)', labelB: 'ผู้ชนะคู่ที่ 4 (ฟุตบอล 11 คน)', sourceA: { id: 'fb_r1_3', type: 'winner' }, sourceB: { id: 'fb_r1_4', type: 'winner' }, scoreA: '', scoreB: '', winner: '' },
+            { id: 'tk_1st_1', roundGroup: 'รอบชิงชนะเลิศอันดับ 1', sportGroup: 'เซปัคตะกร้อ', date: '1 มกราคม 2570', matchNo: 'คู่ที่ 1', time: '13.00-14.00 น.', category: 'เยาวชนชาย', sportType: 'เซปัคตะกร้อ', labelA: 'ผู้ชนะคู่ที่ 1 (ตะกร้อ)', labelB: 'ผู้ชนะคู่ที่ 2 (ตะกร้อ)', sourceA: { id: 'tk_r1_1', type: 'winner' }, sourceB: { id: 'tk_r1_2', type: 'winner' }, scoreA: '', scoreB: '', winner: '' },
+            { id: 'vb_1st_1', roundGroup: 'รอบชิงชนะเลิศอันดับ 1', sportGroup: 'วอลเลย์บอลชาย-หญิง', date: '1 มกราคม 2570', matchNo: 'คู่ที่ 1', time: '14.00-15.00 น.', category: 'เยาวชนหญิง', sportType: 'วอลเลย์บอลหญิง', labelA: 'ผู้ชนะคู่ที่ 3 (วอลเลย์บอลหญิง)', labelB: 'ผู้ชนะคู่ที่ 4 (วอลเลย์บอลหญิง)', sourceA: { id: 'vb_r1_3', type: 'winner' }, sourceB: { id: 'vb_r1_4', type: 'winner' }, scoreA: '', scoreB: '', winner: '' },
+            { id: 'vb_1st_2', roundGroup: 'รอบชิงชนะเลิศอันดับ 1', sportGroup: 'วอลเลย์บอลชาย-หญิง', date: '1 มกราคม 2570', matchNo: 'คู่ที่ 2', time: '15.00-17.00 น.', category: 'เยาวชนชาย', sportType: 'วอลเลย์บอลชาย', labelA: 'ผู้ชนะคู่ที่ 1 (วอลเลย์บอลชาย)', labelB: 'ผู้ชนะคู่ที่ 2 (วอลเลย์บอลชาย)', sourceA: { id: 'vb_r1_1', type: 'winner' }, sourceB: { id: 'vb_r1_2', type: 'winner' }, scoreA: '', scoreB: '', winner: '' }
+        ];
+
+        // Athletics 21 Events (From PDF Page 3 & 4)
+        const INITIAL_ATHLETICS = [
+            { id: '001', event: 'วิ่ง 50 เมตร (ชาย)', age: 'อายุ 5-8 ปี', first: '', second: '', third: '', note: '' },
+            { id: '002', event: 'วิ่ง 50 เมตร (หญิง)', age: 'อายุ 5-8 ปี', first: '', second: '', third: '', note: '' },
+            { id: '003', event: 'วิ่ง 100 เมตร (ชาย)', age: 'อายุ 9-12 ปี', first: '', second: '', third: '', note: '' },
+            { id: '004', event: 'วิ่ง 100 เมตร (หญิง)', age: 'อายุ 9-12 ปี', first: '', second: '', third: '', note: '' },
+            { id: '005', event: 'วิ่ง 100 เมตร (ชาย)', age: 'อายุ 13-15 ปี', first: '', second: '', third: '', note: '' },
+            { id: '006', event: 'วิ่ง 100 เมตร (หญิง)', age: 'อายุ 13-20 ปี', first: '', second: '', third: '', note: '' },
+            { id: '007', event: 'วิ่ง 100 เมตร (ชาย)', age: 'อายุ 21-35 ปี', first: '', second: '', third: '', note: '' },
+            { id: '008', event: 'วิ่ง 100 เมตร (หญิง)', age: 'อายุ 21-35 ปี', first: '', second: '', third: '', note: '' },
+            { id: '009', event: 'วิ่ง 100 เมตร (ชาย)', age: 'อายุ 36 ปีขึ้นไป', first: '', second: '', third: '', note: '' },
+            { id: '010', event: 'วิ่ง 100 เมตร (หญิง)', age: 'อายุ 36 ปีขึ้นไป', first: '', second: '', third: '', note: '' },
+            { id: '011', event: 'วิ่งผลัด 4 × 50 เมตร (ชาย)', age: 'อายุ 5-8 ปี', first: '', second: '', third: '', note: '' },
+            { id: '012', event: 'วิ่งผลัด 4 × 50 เมตร (หญิง)', age: 'อายุ 5-8 ปี', first: '', second: '', third: '', note: '' },
+            { id: '013', event: 'วิ่งผลัด 4 × 100 เมตร (ชาย)', age: 'อายุ 9-12 ปี', first: '', second: '', third: '', note: '' },
+            { id: '014', event: 'วิ่งผลัด 4 × 100 เมตร (หญิง)', age: 'อายุ 9-12 ปี', first: '', second: '', third: '', note: '' },
+            { id: '015', event: 'วิ่งผลัด 4 × 100 เมตร (ชาย)', age: 'อายุ 13-20 ปี', first: '', second: '', third: '', note: '' },
+            { id: '016', event: 'วิ่งผลัด 4 × 100 เมตร (หญิง)', age: 'อายุ 13-20 ปี', first: '', second: '', third: '', note: '' },
+            { id: '017', event: 'วิ่งผลัด 4 × 100 เมตร (ชาย)', age: 'อายุ 21-35 ปี', first: '', second: '', third: '', note: '' },
+            { id: '018', event: 'วิ่งผลัด 4 × 100 เมตร (หญิง)', age: 'อายุ 21-35 ปี', first: '', second: '', third: '', note: '' },
+            { id: '019', event: 'วิ่งผลัด 4 × 100 เมตร (ชาย)', age: 'อายุ 35 ปีขึ้นไป', first: '', second: '', third: '', note: '' },
+            { id: '020', event: 'วิ่งผลัด 4 × 100 เมตร (หญิง)', age: 'อายุ 35 ปีขึ้นไป', first: '', second: '', third: '', note: '' },
+            { id: '021', event: 'วิ่งทน 300 เมตร (3 รอบสนาม) ชาย', age: 'อายุ 30 ปีขึ้นไป', first: '', second: '', third: '', note: '' }
+        ];
+
+        // Special & Folk Sports (From PDF Page 1)
+        const INITIAL_SPECIAL_MATCHES = [
+            { id: 'sp_1', title: 'วิ่งผลัดกระสอบ 4 × 50 เมตร (ชาย - หญิง)', winner: '', note: '' },
+            { id: 'sp_2', title: 'วิ่งกางเกงในผลัด 4 × 100 เมตร (ชาย - หญิง)', winner: '', note: '' },
+            { id: 'sp_3', title: 'ฟุตบอลคู่พิเศษ: เยาวชนกระโพคัพ พบ เยาวชนรุ่นอายุ 30 ปีขึ้นไป', winner: '', note: '' }
+        ];
+
+        // --- 2. IN-MEMORY STATE ---
+        let state = {
+            day1Matches: JSON.parse(JSON.stringify(INITIAL_DAY1_MATCHES)),
+            day2Matches: JSON.parse(JSON.stringify(INITIAL_DAY2_MATCHES)),
+            athletics: JSON.parse(JSON.stringify(INITIAL_ATHLETICS)),
+            specialMatches: JSON.parse(JSON.stringify(INITIAL_SPECIAL_MATCHES))
+        };
+
+        // --- 3. HELPER FUNCTIONS ---
+        function getTeamBadgeHTML(teamId, fallbackText = 'รอผลการแข่งขัน') {
+            const team = TEAMS.find(t => t.id === teamId);
+            if (!team) {
+                return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200">${fallbackText}</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold ${team.badgeClass} shadow-xs">
+                        <span class="w-2 h-2 rounded-full bg-white/80"></span>
+                        ${team.short}
+                    </span>`;
+        }
+
+        function resolveDay2Teams(match) {
+            const findResult = (source) => {
+                const m = state.day1Matches.find(item => item.id === source.id);
+                if (!m || !m.winner) return '';
+                if (source.type === 'winner') return m.winner;
+                if (source.type === 'loser') {
+                    return m.winner === m.teamA ? m.teamB : m.teamA;
+                }
+                return '';
+            };
+            return {
+                teamA: findResult(match.sourceA),
+                teamB: findResult(match.sourceB)
+            };
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-slate-900 text-white' : 'bg-amber-600 text-white';
+            const icon = type === 'success' ? '<i class="fa-solid fa-circle-check text-emerald-400"></i>' : '<i class="fa-solid fa-circle-info text-white"></i>';
+
+            toast.className = `${bgColor} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `${icon}<span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // --- 4. TAB NAVIGATION ---
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('tab-inactive');
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('tab-inactive');
+            activeBtn.classList.add('tab-active');
+        }
+
+        // --- 5. RENDERING FUNCTIONS ---
+
+        // Render Live Scoreboard Summary
+        function renderScoreboard() {
+            const stats = {};
+            TEAMS.forEach(t => {
+                stats[t.id] = { ...t, gold: 0, silver: 0, bronze: 0, teamWins: 0, points: 0 };
+            });
+
+            // Athletics medals (Gold = 5, Silver = 3, Bronze = 1)
+            state.athletics.forEach(item => {
+                if (item.first && stats[item.first]) { stats[item.first].gold++; stats[item.first].points += 5; }
+                if (item.second && stats[item.second]) { stats[item.second].silver++; stats[item.second].points += 3; }
+                if (item.third && stats[item.third]) { stats[item.third].bronze++; stats[item.third].points += 1; }
+            });
+
+            // Day 1 Team Wins (2 pts per win)
+            state.day1Matches.forEach(m => {
+                if (m.winner && stats[m.winner]) {
+                    stats[m.winner].teamWins++;
+                    stats[m.winner].points += 2;
+                }
+            });
+
+            // Day 2 Finals Wins (3rd place = +3 pts, 1st place Champion = +10 pts)
+            state.day2Matches.forEach(m => {
+                if (m.winner && stats[m.winner]) {
+                    stats[m.winner].teamWins++;
+                    if (m.roundGroup.includes('อันดับ 1')) {
+                        stats[m.winner].points += 10;
+                    } else {
+                        stats[m.winner].points += 3;
+                    }
+                }
+            });
+
+            // Sort teams by points descending
+            const sortedTeams = Object.values(stats).sort((a, b) => b.points - a.points);
+
+            const container = document.getElementById('scoreboard-cards');
+            container.innerHTML = sortedTeams.map((team, idx) => `
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between transition hover:bg-white/15">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded-full shadow-inner shrink-0" style="background-color: ${team.colorHex}; border: 2px solid rgba(255,255,255,0.6);"></span>
+                            <span class="font-bold text-white text-sm sm:text-base">${team.name}</span>
+                        </div>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-white/15 text-sky-100">อันดับ ${idx + 1}</span>
+                    </div>
+                    <div class="flex items-end justify-between">
+                        <div class="flex items-center gap-2 text-xs text-sky-100">
+                            <span title="เหรียญทองกรีฑา" class="flex items-center gap-1"><i class="fa-solid fa-medal text-amber-300"></i>${team.gold}</span>
+                            <span title="เหรียญเงินกรีฑา" class="flex items-center gap-1"><i class="fa-solid fa-medal text-slate-300"></i>${team.silver}</span>
+                            <span title="เหรียญทองแดงกรีฑา" class="flex items-center gap-1"><i class="fa-solid fa-medal text-amber-600"></i>${team.bronze}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xl sm:text-2xl font-bold text-white leading-none">${team.points}</span>
+                            <span class="text-[11px] text-sky-200 block">คะแนนรวม</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render Special & Folk Matches (Tab 1)
+        function renderSpecialMatches() {
+            const container = document.getElementById('special-matches-container');
+            container.innerHTML = state.specialMatches.map(item => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-sm font-medium text-slate-800">${item.title}</div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <select onchange="updateSpecialMatch('${item.id}', 'winner', this.value)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <option value="">-- เลือกทีมชนะ --</option>
+                            ${TEAMS.map(t => `<option value="${t.id}" ${item.winner === t.id ? 'selected' : ''}>${t.short}</option>`).join('')}
+                            <option value="เยาวชนกระโพคัพ" ${item.winner === 'เยาวชนกระโพคัพ' ? 'selected' : ''}>เยาวชนกระโพคัพ</option>
+                            <option value="เยาวชนรุ่นอายุ 30 ปีขึ้นไป" ${item.winner === 'เยาวชนรุ่นอายุ 30 ปีขึ้นไป' ? 'selected' : ''}>เยาวชนรุ่นอายุ 30 ปีขึ้นไป</option>
+                        </select>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render Day 1 Round 1 Tables (Tab 2)
+        function renderDay1Tables() {
+            const groups = ['ฟุตบอล', 'เซปัคตะกร้อ', 'วอลเลย์บอลชาย-หญิง'];
+            const icons = {
+                'ฟุตบอล': 'fa-futbol text-emerald-600',
+                'เซปัคตะกร้อ': 'fa-volleyball text-amber-600',
+                'วอลเลย์บอลชาย-หญิง': 'fa-basketball text-rose-600'
+            };
+
+            const container = document.getElementById('day1-tables-container');
+            container.innerHTML = groups.map(group => {
+                const matches = state.day1Matches.filter(m => m.sportGroup === group);
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                        <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2.5">
+                                <i class="fa-solid ${icons[group]}"></i>
+                                ตารางการแข่งขัน${group} รอบแรก
+                            </h3>
+                            <span class="text-xs font-medium px-3 py-1 rounded-full bg-sky-100 text-sky-800">วันพฤหัสบดีที่ 31 ธันวาคม 2569</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[820px]">
+                                <thead>
+                                    <tr class="bg-slate-50/70 border-b border-slate-200 text-slate-600 text-xs uppercase">
+                                        <th class="py-3 px-4 font-semibold w-20 text-center">คู่ที่</th>
+                                        <th class="py-3 px-4 font-semibold w-32">เวลา</th>
+                                        <th class="py-3 px-4 font-semibold w-36">ประเภท</th>
+                                        <th class="py-3 px-4 font-semibold w-32">ชนิดกีฬา</th>
+                                        <th class="py-3 px-4 font-semibold text-center">คู่แข่งขัน</th>
+                                        <th class="py-3 px-4 font-semibold w-36 text-center">สกอร์ (ถ้ามี)</th>
+                                        <th class="py-3 px-4 font-semibold w-44">ชนะการแข่งขัน</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-sm">
+                                    ${matches.map(m => `
+                                        <tr class="hover:bg-slate-50/80 transition ${m.winner ? 'bg-emerald-50/25' : ''}">
+                                            <td class="py-3.5 px-4 text-center font-semibold text-slate-700">${m.matchNo}</td>
+                                            <td class="py-3.5 px-4 text-slate-600 font-body">${m.time}</td>
+                                            <td class="py-3.5 px-4 text-slate-700 font-medium">${m.category}</td>
+                                            <td class="py-3.5 px-4">
+                                                <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${m.sportType}</span>
+                                            </td>
+                                            <td class="py-3.5 px-4">
+                                                <div class="flex items-center justify-center gap-2.5">
+                                                    ${getTeamBadgeHTML(m.teamA)}
+                                                    <span class="text-xs font-bold text-slate-400">พบ</span>
+                                                    ${getTeamBadgeHTML(m.teamB)}
+                                                </div>
+                                            </td>
+                                            <td class="py-3.5 px-4">
+                                                <div class="flex items-center justify-center gap-1.5">
+                                                    <input type="text" inputmode="numeric" value="${m.scoreA}" placeholder="-" onchange="updateMatchScore('day1', '${m.id}', 'scoreA', this.value)" class="w-11 text-center py-1 rounded-lg border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                                    <span class="text-slate-400 font-bold">:</span>
+                                                    <input type="text" inputmode="numeric" value="${m.scoreB}" placeholder="-" onchange="updateMatchScore('day1', '${m.id}', 'scoreB', this.value)" class="w-11 text-center py-1 rounded-lg border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                                </div>
+                                            </td>
+                                            <td class="py-3.5 px-4">
+                                                <select onchange="updateMatchWinner('day1', '${m.id}', this.value)" class="w-full px-3 py-2 rounded-xl border ${m.winner ? 'border-emerald-400 bg-emerald-50 text-emerald-900 font-semibold' : 'border-slate-200 bg-white text-slate-700'} text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+                                                    <option value="">-- เลือกผู้ชนะ --</option>
+                                                    <option value="${m.teamA}" ${m.winner === m.teamA ? 'selected' : ''}>${m.teamA}</option>
+                                                    <option value="${m.teamB}" ${m.winner === m.teamB ? 'selected' : ''}>${m.teamB}</option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Athletics Table (Tab 3)
+        function renderAthletics() {
+            const searchQuery = document.getElementById('athletics-search').value.toLowerCase().trim();
+            const filterStatus = document.getElementById('athletics-filter').value;
+
+            const filtered = state.athletics.filter(item => {
+                const matchesSearch = item.id.includes(searchQuery) ||
+                                      item.event.toLowerCase().includes(searchQuery) ||
+                                      item.age.toLowerCase().includes(searchQuery);
+                const isCompleted = item.first !== '' || item.second !== '' || item.third !== '';
+                if (filterStatus === 'completed') return matchesSearch && isCompleted;
+                if (filterStatus === 'pending') return matchesSearch && !isCompleted;
+                return matchesSearch;
+            });
+
+            const tbody = document.getElementById('athletics-tbody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">ไม่พบรายการกรีฑาที่ค้นหา</td></tr>`;
+                return;
+            }
+
+            const renderSelect = (item, field, placeholder) => {
+                const val = item[field];
+                const teamObj = TEAMS.find(t => t.id === val);
+                const styleClass = teamObj ? `${teamObj.bgClass} ${teamObj.textClass} ${teamObj.borderClass} font-semibold` : 'bg-white border-slate-200 text-slate-600';
+
+                return `
+                    <select onchange="updateAthletics('${item.id}', '${field}', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border ${styleClass} text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+                        <option value="">${placeholder}</option>
+                        ${TEAMS.map(t => `<option value="${t.id}" ${val === t.id ? 'selected' : ''}>${t.short}</option>`).join('')}
+                    </select>
+                `;
+            };
+
+            tbody.innerHTML = filtered.map(item => `
+                <tr class="hover:bg-slate-50/90 transition ${item.first ? 'bg-amber-50/20' : ''}">
+                    <td class="py-3 px-4 text-center font-mono font-bold text-slate-600">${item.id}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-800">${item.event}</td>
+                    <td class="py-3 px-4 text-slate-600 font-body">${item.age}</td>
+                    <td class="py-3 px-3">${renderSelect(item, 'first', '-- อันดับ 1 --')}</td>
+                    <td class="py-3 px-3">${renderSelect(item, 'second', '-- อันดับ 2 --')}</td>
+                    <td class="py-3 px-3">${renderSelect(item, 'third', '-- อันดับ 3 --')}</td>
+                    <td class="py-3 px-4">
+                        <input type="text" value="${item.note}" placeholder="เพิ่มหมายเหตุ..." onchange="updateAthletics('${item.id}', 'note', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Render Day 2 Finals Tables (Tab 4)
+        function renderDay2Tables() {
+            const roundGroups = [
+                { title: 'รอบชิงชนะเลิศอันดับ 3', badge: 'ช่วงเช้า 09.00 - 11.00 น.', headerClass: 'from-slate-700 to-slate-800' },
+                { title: 'รอบชิงชนะเลิศอันดับ 1', badge: 'ช่วงบ่าย 13.00 - 17.00 น.', headerClass: 'from-amber-500 to-orange-600' }
+            ];
+
+            const container = document.getElementById('day2-tables-container');
+            container.innerHTML = roundGroups.map(rg => {
+                const matches = state.day2Matches.filter(m => m.roundGroup === rg.title);
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                        <div class="px-5 py-4 bg-gradient-to-r ${rg.headerClass} text-white flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-lg font-bold flex items-center gap-2.5">
+                                <i class="fa-solid ${rg.title.includes('อันดับ 1') ? 'fa-trophy text-amber-200' : 'fa-award text-slate-300'}"></i>
+                                ตารางการแข่งขัน${rg.title} (ฟุตบอล / ตะกร้อ / วอลเลย์บอล)
+                            </h3>
+                            <span class="text-xs font-medium px-3 py-1 rounded-full bg-white/20 text-white">${rg.badge}</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[860px]">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase">
+                                        <th class="py-3 px-4 font-semibold w-20 text-center">คู่ที่</th>
+                                        <th class="py-3 px-4 font-semibold w-32">เวลา</th>
+                                        <th class="py-3 px-4 font-semibold w-36">ประเภท</th>
+                                        <th class="py-3 px-4 font-semibold w-32">ชนิดกีฬา</th>
+                                        <th class="py-3 px-4 font-semibold text-center">คู่แข่งขัน (อัปเดตอัตโนมัติ)</th>
+                                        <th class="py-3 px-4 font-semibold w-36 text-center">สกอร์</th>
+                                        <th class="py-3 px-4 font-semibold w-44">ชนะการแข่งขัน</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-sm">
+                                    ${matches.map(m => {
+                                        const resolved = resolveDay2Teams(m);
+                                        const teamOptions = resolved.teamA && resolved.teamB
+                                            ? [resolved.teamA, resolved.teamB]
+                                            : TEAMS.map(t => t.id);
+
+                                        return `
+                                            <tr class="hover:bg-slate-50/80 transition ${m.winner ? 'bg-amber-50/30' : ''}">
+                                                <td class="py-3.5 px-4 text-center font-semibold text-slate-700">${m.matchNo}</td>
+                                                <td class="py-3.5 px-4 text-slate-600 font-body">${m.time}</td>
+                                                <td class="py-3.5 px-4 text-slate-700 font-medium">${m.category}</td>
+                                                <td class="py-3.5 px-4">
+                                                    <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${m.sportType}</span>
+                                                </td>
+                                                <td class="py-3.5 px-4">
+                                                    <div class="flex flex-wrap items-center justify-center gap-2">
+                                                        ${getTeamBadgeHTML(resolved.teamA, m.labelA)}
+                                                        <span class="text-xs font-bold text-slate-400">พบ</span>
+                                                        ${getTeamBadgeHTML(resolved.teamB, m.labelB)}
+                                                    </div>
+                                                </td>
+                                                <td class="py-3.5 px-4">
+                                                    <div class="flex items-center justify-center gap-1.5">
+                                                        <input type="text" inputmode="numeric" value="${m.scoreA}" placeholder="-" onchange="updateMatchScore('day2', '${m.id}', 'scoreA', this.value)" class="w-11 text-center py-1 rounded-lg border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                                        <span class="text-slate-400 font-bold">:</span>
+                                                        <input type="text" inputmode="numeric" value="${m.scoreB}" placeholder="-" onchange="updateMatchScore('day2', '${m.id}', 'scoreB', this.value)" class="w-11 text-center py-1 rounded-lg border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                                    </div>
+                                                </td>
+                                                <td class="py-3.5 px-4">
+                                                    <select onchange="updateMatchWinner('day2', '${m.id}', this.value)" class="w-full px-3 py-2 rounded-xl border ${m.winner ? 'border-amber-400 bg-amber-50 text-amber-950 font-semibold' : 'border-slate-200 bg-white text-slate-700'} text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+                                                        <option value="">-- เลือกผู้ชนะ --</option>
+                                                        ${teamOptions.map(tId => `<option value="${tId}" ${m.winner === tId ? 'selected' : ''}>${tId}</option>`).join('')}
+                                                    </select>
+                                                </td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- 6. STATE UPDATE HANDLERS ---
+        function updateMatchScore(day, matchId, field, value) {
+            const list = day === 'day1' ? state.day1Matches : state.day2Matches;
+            const match = list.find(m => m.id === matchId);
+            if (!match) return;
+            match[field] = value.trim();
+
+            // Auto-detect winner if both scores are valid numbers and not tied
+            const sA = parseInt(match.scoreA, 10);
+            const sB = parseInt(match.scoreB, 10);
+            if (!isNaN(sA) && !isNaN(sB) && sA !== sB) {
+                if (day === 'day1') {
+                    match.winner = sA > sB ? match.teamA : match.teamB;
+                } else {
+                    const resolved = resolveDay2Teams(match);
+                    if (resolved.teamA && resolved.teamB) {
+                        match.winner = sA > sB ? resolved.teamA : resolved.teamB;
+                    }
+                }
+                showToast(`อัปเดตสกอร์และผู้ชนะ (${match.winner}) เรียบร้อย`);
+            } else {
+                showToast('บันทึกสกอร์เรียบร้อย');
+            }
+            refreshAllViews();
+        }
+
+        function updateMatchWinner(day, matchId, winnerVal) {
+            const list = day === 'day1' ? state.day1Matches : state.day2Matches;
+            const match = list.find(m => m.id === matchId);
+            if (!match) return;
+            match.winner = winnerVal;
+
+            // If Day 1 winner changes, clear invalid winners in linked Day 2 matches
+            if (day === 'day1') {
+                state.day2Matches.forEach(d2 => {
+                    if (d2.sourceA.id === matchId || d2.sourceB.id === matchId) {
+                        const res = resolveDay2Teams(d2);
+                        if (d2.winner && d2.winner !== res.teamA && d2.winner !== res.teamB) {
+                            d2.winner = '';
+                        }
+                    }
+                });
+            }
+
+            if (winnerVal) {
+                showToast(`บันทึกผู้ชนะ: ${winnerVal}`);
+            }
+            refreshAllViews();
+        }
+
+        function updateAthletics(id, field, value) {
+            const item = state.athletics.find(a => a.id === id);
+            if (!item) return;
+            item[field] = value;
+            if (field !== 'note' && value) {
+                showToast(`บันทึกรางวัลรายการที่ ${id} เรียบร้อย`);
+            }
+            renderScoreboard();
+            renderAthletics();
+        }
+
+        function updateSpecialMatch(id, field, value) {
+            const item = state.specialMatches.find(s => s.id === id);
+            if (!item) return;
+            item[field] = value;
+            if (value) showToast(`บันทึกผล "${item.title}" เรียบร้อย`);
+        }
+
+        function refreshAllViews() {
+            renderScoreboard();
+            renderSpecialMatches();
+            renderDay1Tables();
+            renderAthletics();
+            renderDay2Tables();
+        }
+
+        // --- 7. RESET MODAL LOGIC ---
+        function confirmResetData() {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('modal-title').textContent = 'รีเซ็ตผลการแข่งขันทั้งหมด';
+            document.getElementById('modal-message').textContent = 'ข้อมูลสกอร์ ผู้ชนะ และอันดับเหรียญรางวัลทั้งหมดที่กรอกไว้จะถูกล้างกลับเป็นค่าเริ่มต้น คุณต้องการดำเนินการต่อหรือไม่?';
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.onclick = () => {
+                state = {
+                    day1Matches: JSON.parse(JSON.stringify(INITIAL_DAY1_MATCHES)),
+                    day2Matches: JSON.parse(JSON.stringify(INITIAL_DAY2_MATCHES)),
+                    athletics: JSON.parse(JSON.stringify(INITIAL_ATHLETICS)),
+                    specialMatches: JSON.parse(JSON.stringify(INITIAL_SPECIAL_MATCHES))
+                };
+                closeConfirmModal();
+                refreshAllViews();
+                showToast('รีเซ็ตข้อมูลทั้งหมดเรียบร้อยแล้ว', 'info');
+            };
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // --- 8. EXCEL EXPORT (.XLSX) WITH ORGANIZED MULTI-SHEETS ---
+        function exportToExcel() {
+            try {
+                if (typeof XLSX === 'undefined') {
+                    showToast('กำลังโหลดไลบรารี Excel กรุณาลองใหม่อีกครั้ง', 'info');
+                    return;
+                }
+
+                const wb = XLSX.utils.book_new();
+
+                // Sheet 1: สรุปคะแนนและเหรียญรางวัลรวม
+                const stats = {};
+                TEAMS.forEach(t => {
+                    stats[t.id] = { name: t.name, gold: 0, silver: 0, bronze: 0, teamWins: 0, points: 0 };
+                });
+                state.athletics.forEach(item => {
+                    if (item.first && stats[item.first]) { stats[item.first].gold++; stats[item.first].points += 5; }
+                    if (item.second && stats[item.second]) { stats[item.second].silver++; stats[item.second].points += 3; }
+                    if (item.third && stats[item.third]) { stats[item.third].bronze++; stats[item.third].points += 1; }
+                });
+                state.day1Matches.forEach(m => {
+                    if (m.winner && stats[m.winner]) { stats[m.winner].teamWins++; stats[m.winner].points += 2; }
+                });
+                state.day2Matches.forEach(m => {
+                    if (m.winner && stats[m.winner]) {
+                        stats[m.winner].teamWins++;
+                        stats[m.winner].points += m.roundGroup.includes('อันดับ 1') ? 10 : 3;
+                    }
+                });
+                const sortedSummary = Object.values(stats).sort((a, b) => b.points - a.points);
+
+                const summaryRows = [
+                    ['สรุปผลการแข่งขันกีฬาบ้านบอนสามัคคี ประจำปี พ.ศ. 2570'],
+                    ['ระหว่างวันที่ 31 ธันวาคม 2569 - 1 มกราคม 2570 ณ สนามโรงเรียนบ้านบอน ต.กระโพ อ.ท่าตูม จ.สุรินทร์'],
+                    [],
+                    ['อันดับ', 'คุ้มสี', 'เหรียญทอง (กรีฑา)', 'เหรียญเงิน (กรีฑา)', 'เหรียญทองแดง (กรีฑา)', 'ชนะกีฬาทีม (นัด)', 'คะแนนรวมสุทธิ'],
+                    ...sortedSummary.map((s, idx) => [idx + 1, s.name, s.gold, s.silver, s.bronze, s.teamWins, s.points])
+                ];
+                const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
+                wsSummary['!cols'] = [{ wch: 10 }, { wch: 20 }, { wch: 18 }, { wch: 18 }, { wch: 20 }, { wch: 18 }, { wch: 18 }];
+                XLSX.utils.book_append_sheet(wb, wsSummary, '1_สรุปคะแนนรวม');
+
+                // Sheet 2: กรีฑา 21 รายการ
+                const athleticsRows = [
+                    ['โปรแกรมและผลการแข่งขันกรีฑา กีฬาบ้านบอนสามัคคี ประจำปี พ.ศ. 2570'],
+                    [],
+                    ['รายการที่', 'ประเภทการแข่งขัน', 'รุ่นอายุ', 'อันดับ 1 (เหรียญทอง)', 'อันดับ 2 (เหรียญเงิน)', 'อันดับ 3 (เหรียญทองแดง)', 'หมายเหตุ'],
+                    ...state.athletics.map(a => [
+                        a.id,
+                        a.event,
+                        a.age,
+                        a.first || '-',
+                        a.second || '-',
+                        a.third || '-',
+                        a.note || ''
+                    ])
+                ];
+                const wsAthletics = XLSX.utils.aoa_to_sheet(athleticsRows);
+                wsAthletics['!cols'] = [{ wch: 12 }, { wch: 32 }, { wch: 18 }, { wch: 20 }, { wch: 20 }, { wch: 22 }, { wch: 25 }];
+                XLSX.utils.book_append_sheet(wb, wsAthletics, '2_กรีฑา_21รายการ');
+
+                // Sheet 3: กีฬาทีม รอบแรก (31 ธ.ค. 69)
+                const day1Rows = [
+                    ['ตารางและผลการแข่งขันกีฬาประเภททีม รอบแรก (วันพฤหัสบดีที่ 31 ธันวาคม 2569)'],
+                    [],
+                    ['กลุ่มกีฬา', 'คู่ที่', 'เวลา', 'ประเภท', 'ชนิดกีฬา', 'ทีม A', 'สกอร์ A', 'สกอร์ B', 'ทีม B', 'ผู้ชนะการแข่งขัน'],
+                    ...state.day1Matches.map(m => [
+                        m.sportGroup,
+                        m.matchNo,
+                        m.time,
+                        m.category,
+                        m.sportType,
+                        m.teamA,
+                        m.scoreA || '-',
+                        m.scoreB || '-',
+                        m.teamB,
+                        m.winner || 'ยังไม่แข่งขัน'
+                    ])
+                ];
+                const wsDay1 = XLSX.utils.aoa_to_sheet(day1Rows);
+                wsDay1['!cols'] = [{ wch: 22 }, { wch: 10 }, { wch: 16 }, { wch: 20 }, { wch: 18 }, { wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 20 }];
+                XLSX.utils.book_append_sheet(wb, wsDay1, '3_รอบแรก_31ธค69');
+
+                // Sheet 4: รอบชิงชนะเลิศ (1 ม.ค. 70)
+                const day2Rows = [
+                    ['ตารางและผลการแข่งขันรอบชิงชนะเลิศอันดับ 3 และอันดับ 1 (วันศุกร์ที่ 1 มกราคม 2570)'],
+                    [],
+                    ['รอบการแข่งขัน', 'กลุ่มกีฬา', 'คู่ที่', 'เวลา', 'ประเภท', 'ชนิดกีฬา', 'คู่แข่งขัน', 'สกอร์', 'ผู้ชนะการแข่งขัน'],
+                    ...state.day2Matches.map(m => {
+                        const res = resolveDay2Teams(m);
+                        const teamAStr = res.teamA || m.labelA;
+                        const teamBStr = res.teamB || m.labelB;
+                        const scoreStr = (m.scoreA || m.scoreB) ? `${m.scoreA || 0} - ${m.scoreB || 0}` : '-';
+                        return [
+                            m.roundGroup,
+                            m.sportGroup,
+                            m.matchNo,
+                            m.time,
+                            m.category,
+                            m.sportType,
+                            `${teamAStr} พบ ${teamBStr}`,
+                            scoreStr,
+                            m.winner || 'ยังไม่แข่งขัน'
+                        ];
+                    })
+                ];
+                const wsDay2 = XLSX.utils.aoa_to_sheet(day2Rows);
+                wsDay2['!cols'] = [{ wch: 24 }, { wch: 20 }, { wch: 10 }, { wch: 16 }, { wch: 20 }, { wch: 18 }, { wch: 36 }, { wch: 12 }, { wch: 20 }];
+                XLSX.utils.book_append_sheet(wb, wsDay2, '4_รอบชิง_1มค70');
+
+                // Sheet 5: กีฬาพื้นบ้านและคู่พิเศษ
+                const specialRows = [
+                    ['ผลการแข่งขันกีฬาพื้นบ้านและฟุตบอลคู่พิเศษ'],
+                    [],
+                    ['รายการแข่งขัน', 'ผู้ชนะการแข่งขัน', 'หมายเหตุ'],
+                    ...state.specialMatches.map(s => [s.title, s.winner || '-', s.note || ''])
+                ];
+                const wsSpecial = XLSX.utils.aoa_to_sheet(specialRows);
+                wsSpecial['!cols'] = [{ wch: 52 }, { wch: 26 }, { wch: 25 }];
+                XLSX.utils.book_append_sheet(wb, wsSpecial, '5_กีฬาพื้นบ้าน_คู่พิเศษ');
+
+                // Download File
+                XLSX.writeFile(wb, 'ผลการแข่งขันกีฬาบ้านบอนสามัคคี_2570.xlsx');
+                showToast('ดาวน์โหลดไฟล์ Excel (.xlsx) สำเร็จแล้ว!');
+            } catch (error) {
+                console.error('Export Excel Error:', error);
+                showToast('เกิดข้อผิดพลาดในการสร้างไฟล์ Excel', 'info');
+            }
+        }
+
+        // Initialize App on Window Load
+        window.onload = function () {
+            refreshAllViews();
+        };
+    </script>
+</body>
+</html>
